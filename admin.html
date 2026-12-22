@@ -141,6 +141,7 @@
 
   /* Contract form + client cards */
   .cform { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  .cform input, .cform select { font-size:16px; min-height:44px; }
   .cform .chk { flex-direction:row; align-items:center; gap:10px; font-size:14px; color:var(--navy); }
   .cform .chk input { width:18px; height:18px; }
   .cform .btn { grid-column:1 / -1; justify-self:start; }
@@ -239,12 +240,11 @@
         <h3>Nouveau contrat</h3>
         <form class="cform" id="contractForm">
           <label>Moto<select id="cScooter" required></select></label>
-          <label>Client existant (facultatif)<select id="cClient"></select></label>
-          <label>Nom du client<input id="cName" placeholder="Nom complet"></label>
-          <label>Téléphone<input id="cPhone" placeholder="06..."></label>
+          <label>Nom du client<input id="cName" type="text" placeholder="Nom complet" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
+          <label>Téléphone<input id="cPhone" type="tel" placeholder="06..." autocomplete="off"></label>
           <label>CIN / Passeport<input id="cId"></label>
-          <label>Date de départ<input type="date" id="cStart" required></label>
-          <label>Date de retour<input type="date" id="cEnd" required></label>
+          <label>Date et heure de départ<input type="datetime-local" id="cStart" required></label>
+          <label>Date et heure de retour<input type="datetime-local" id="cEnd" required></label>
           <label>Agence (facultatif)<select id="cAgency"></select></label>
           <label>Prix (DH) — vide = automatique<input id="cPrice" type="number" min="0" step="1" placeholder="auto"></label>
           <label>Montant payé (DH)<input id="cPaid" type="number" min="0" step="1" value="0"></label>
@@ -360,6 +360,10 @@
   // ===== helpers =====
   function $(id) { return document.getElementById(id); }
   function v(id) { return $(id).value.trim(); }
+  function fmtAt(iso, dateOnly) {
+    if (iso) return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    return dateOnly || "-";
+  }
   function money(n) { return Math.round(n).toLocaleString("fr-FR") + " DH"; }
   function rate(n) { return n >= 7 ? 160 : n >= 4 ? 180 : 200; }
   function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000) + 1; }
@@ -369,7 +373,7 @@
   function busy(on) { $("loading").classList.toggle("hide", !on); }
 
   function calc(c) {
-    var days = daysBetween(c.start, c.end);
+    var days = (c.startAt && c.endAt) ? Math.max(1, Math.ceil((new Date(c.endAt) - new Date(c.startAt)) / 86400000)) : daysBetween(c.start, c.end);
     var r = rate(days);
     var base = (c.price != null) ? c.price : days * r;
     var total = base + (c.delivery ? 50 : 0);
@@ -393,7 +397,7 @@
       db.scooters = r[0].data.map(function (x) { return { id: x.id, model: x.model, plate: x.plate || "", color: x.color || "" }; });
       db.clients = r[1].data.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || "", notes: x.notes || "", idNumber: x.id_number || "" }; });
       db.agencies = r[2].data.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || "", pct: Number(x.pct) || 0 }; });
-      db.contracts = r[3].data.map(function (x) { return { id: x.id, clientId: x.client_id, scooterId: x.scooter_id, agencyId: x.agency_id, start: x.start_date, end: x.end_date, status: x.status, paid: Number(x.paid) || 0, price: x.price == null ? null : Number(x.price), delivery: !!x.delivery }; });
+      db.contracts = r[3].data.map(function (x) { return { id: x.id, clientId: x.client_id, scooterId: x.scooter_id, agencyId: x.agency_id, startAt: x.start_at || null, endAt: x.end_at || null, start: x.start_date, end: x.end_date, status: x.status, paid: Number(x.paid) || 0, price: x.price == null ? null : Number(x.price), delivery: !!x.delivery }; });
     } finally { busy(false); }
     renderAll();
   }
@@ -453,22 +457,29 @@
     return run(sb.from("agencies").insert({ name: v("aName"), phone: v("aPhone") || null, pct: parseFloat(v("aPct")) || 0 }), "agencyErr");
   }
   async function addContract() {
-    var start = v("cStart"), end = v("cEnd");
-    if (!start || !end) { showErr("contractErr", "Khassek t-dkhol date de départ w date de retour."); return; }
-    if (new Date(end) < new Date(start)) { showErr("contractErr", "La date de retour doit être après la date de départ."); return; }
-    var clientId = v("cClient");
+    var sv = v("cStart"), ev = v("cEnd");
+    if (!sv || !ev) { showErr("contractErr", "Khassek t-dkhol tarikh w l-wa9t dyal départ w retour."); return; }
+    var sAt = new Date(sv), eAt = new Date(ev);
+    if (!(eAt > sAt)) { showErr("contractErr", "La date de retour khassha tkoun ba3d date de départ."); return; }
+    if (!db.scooters.length) { showErr("contractErr", "Zid moto l-lowwel f tab Motos."); return; }
+    var nm = v("cName"), phone = v("cPhone");
+    if (!nm) { showErr("contractErr", "Kteb smiya dyal client."); return; }
     busy(true);
     try {
-      if (!clientId) {
-        var nm = v("cName");
-        if (!nm) { showErr("contractErr", "Khtar client mn lliste wla kteb smiya dyal client jdid."); return; }
-        var ins = await sb.from("clients").insert({ name: nm, phone: v("cPhone") || null, id_number: v("cId") || null, notes: null }).select().single();
+      // Same phone number = same client (no duplicate clients)
+      var same = phone ? db.clients.filter(function (c) { return c.phone === phone; })[0] : null;
+      var clientId;
+      if (same) clientId = same.id;
+      else {
+        var ins = await sb.from("clients").insert({ name: nm, phone: phone || null, id_number: v("cId") || null, notes: null }).select().single();
         if (ins.error) throw ins.error;
         clientId = ins.data.id;
       }
       var r = await sb.from("contracts").insert({
         client_id: clientId, scooter_id: v("cScooter"), agency_id: v("cAgency") || null,
-        start_date: start, end_date: end, status: v("cStatus"), paid: parseFloat(v("cPaid")) || 0,
+        start_date: sv.slice(0, 10), end_date: ev.slice(0, 10),
+        start_at: sAt.toISOString(), end_at: eAt.toISOString(),
+        status: v("cStatus"), paid: parseFloat(v("cPaid")) || 0,
         price: v("cPrice") === "" ? null : parseFloat(v("cPrice")),
         delivery: $("cDelivery").checked
       });
@@ -519,7 +530,6 @@
         list.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name || (x.model + (x.plate ? " - " + x.plate : ""))) + '</option>'; }).join("");
       if (cur) el.value = cur;
     };
-    fill("cClient", db.clients, "");
     fill("cScooter", db.scooters, "");
     fill("cAgency", db.agencies, "-- Sans agence --");
   }
@@ -575,7 +585,7 @@
       var cl = byId(db.clients, c.clientId), sc = byId(db.scooters, c.scooterId), ag = byId(db.agencies, c.agencyId);
       var active = c.status === "active";
       var reste = Math.max(0, k.total - (c.paid || 0));
-      return '<tr><td>' + c.start + '</td><td>' + c.end + '</td>' +
+      return '<tr><td>' + fmtAt(c.startAt, c.start) + '</td><td>' + fmtAt(c.endAt, c.end) + '</td>' +
         '<td>' + esc(cl ? cl.name : "-") + '</td><td>' + esc(sc ? sc.model : "-") + '</td><td>' + esc(ag ? ag.name : "-") + '</td>' +
         '<td>' + k.days + '</td><td><b>' + money(k.total) + '</b><br><span class="muted">' + k.rate + ' DH/j</span></td>' +
         '<td>' + money(c.paid || 0) + '</td>' +
@@ -680,9 +690,10 @@
   function updateSummary() {
     var start = v("cStart"), end = v("cEnd");
     var box = $("cSummary");
+    if (!db.scooters.length) { box.textContent = "Zid moto l-lowwel f tab Motos bach t-dir contrat."; return; }
     if (!start || !end || new Date(end) < new Date(start)) { box.textContent = "Dkhel tarikh dyal départ w retour bach tchouf l-total."; return; }
     var pr = v("cPrice");
-    var k = calc({ start: start, end: end, price: pr === "" ? null : parseFloat(pr), delivery: $("cDelivery").checked, agencyId: v("cAgency") || null });
+    var k = calc({ start: start.slice(0, 10), end: end.slice(0, 10), startAt: new Date(start).toISOString(), endAt: new Date(end).toISOString(), price: pr === "" ? null : parseFloat(pr), delivery: $("cDelivery").checked, agencyId: v("cAgency") || null });
     var paid = parseFloat(v("cPaid")) || 0;
     box.innerHTML = "Jours: <b>" + k.days + "</b> · Total: <b>" + money(k.total) + "</b> · Reste: <b>" + money(Math.max(0, k.total - paid)) + "</b>";
   }
