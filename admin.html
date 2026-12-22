@@ -89,6 +89,7 @@
   th { color:var(--mut); font-weight:600; font-size:12px; background:#fafbff; }
   .muted { color:var(--mut); }
   .err { color:var(--rose); font-weight:600; min-height:18px; }
+  b.r { color:var(--rose); }
   .tag { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; }
   .tag.on { background:#dcfce7; color:var(--green); }
   .tag.off { background:#eef1f7; color:var(--mut); }
@@ -115,6 +116,49 @@
     .bars { gap:6px; }
     .bar em { font-size:9px; }
   }
+
+  /* Top bar and bottom tab bar: only on phones */
+  .mtop { display:none; }
+  .mnav { display:none; }
+  @media (max-width: 860px) {
+    .app { display:block; padding:0 0 92px; }
+    .side { display:none; }
+    .mtop { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:30; padding:12px 14px; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+    .mtitle { font-weight:800; color:var(--navy); font-size:16px; }
+    .mtitle small { display:block; font-size:10px; letter-spacing:2px; color:var(--mut); font-weight:600; }
+    .mtools { display:flex; gap:8px; }
+    .mtop .icon-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--navy); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .mtop .icon-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .mnav { display:flex; position:fixed; left:10px; right:10px; bottom:10px; z-index:40; justify-content:space-around; gap:2px; padding:6px; background:#fff; border:1px solid var(--line); border-radius:22px; box-shadow:0 14px 40px rgba(13,27,61,.18); }
+    .mnav button { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 2px; border:0; border-radius:16px; background:transparent; color:#6b7796; cursor:pointer; font:inherit; font-size:10px; }
+    .mnav button svg { width:20px; height:20px; }
+    .mnav button .lbl { display:block; white-space:nowrap; }
+    .mnav button.on { color:var(--blue); background:#eef4ff; font-weight:700; }
+    .content { padding:12px 12px 0; }
+    .cards { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  }
+  @media (min-width: 861px) { .mtop, .mnav { display:none !important; } }
+
+  /* Contract form + client cards */
+  .cform { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  .cform .chk { flex-direction:row; align-items:center; gap:10px; font-size:14px; color:var(--navy); }
+  .cform .chk input { width:18px; height:18px; }
+  .cform .btn { grid-column:1 / -1; justify-self:start; }
+  .csum { grid-column:1 / -1; background:#fff7e6; border:1px dashed #f5c77a; border-radius:14px; padding:12px 14px; color:var(--navy); font-size:14px; }
+  .ctools { display:grid; gap:10px; grid-template-columns:1fr 200px; margin-bottom:14px; }
+  .ctools input, .ctools select { width:100%; }
+  .cgridlist { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  .ccard { border:1px solid var(--line); border-radius:18px; padding:14px; background:#fff; }
+  .chead { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .chead b { color:var(--navy); font-size:15px; }
+  .cphone { color:var(--mut); font-size:13px; margin-top:2px; }
+  .pill { background:#dcfce7; color:var(--green); font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+  .cgrid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .cgrid2 small { color:var(--mut); font-size:12px; display:block; }
+  .cgrid2 b { color:var(--navy); font-size:15px; }
+  .cact { margin-top:10px; text-align:right; }
+  b.r { color:var(--rose); }
+  @media (max-width: 860px) { .ctools { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -135,6 +179,13 @@
 
 <!-- APP -->
 <div id="app" class="app hide">
+  <header id="mobileTop" class="mtop">
+    <div class="mtitle">Taghazout<small>ADMIN</small></div>
+    <div class="mtools">
+      <button class="icon-btn" data-act="export" title="Sauvegarder"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></button>
+      <button class="icon-btn" data-act="logout" title="Deconnexion"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+    </div>
+  </header>
   <aside class="side" id="side">
     <div class="side-top">
       <div class="dots"><i></i><i></i><i></i></div>
@@ -160,11 +211,11 @@
     </nav>
     <div class="menu-label lbl">Données</div>
     <div class="side-tools">
-      <button class="tool" id="exportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg><span class="lbl">Sauvegarder</span></button>
+      <button class="tool" id="exportBtn" data-act="export"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg><span class="lbl">Sauvegarder</span></button>
     </div>
     <div class="menu-label lbl">Général</div>
     <div class="side-foot">
-      <button class="tool" id="logoutBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Déconnexion</span></button>
+      <button class="tool" id="logoutBtn" data-act="logout"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Déconnexion</span></button>
     </div>
   </aside>
 
@@ -186,21 +237,28 @@
     <div id="tab-contracts" class="hide">
       <section class="panel">
         <h3>Nouveau contrat</h3>
-        <form class="row" id="contractForm">
-          <label>Client<select id="cClient" required></select></label>
+        <form class="cform" id="contractForm">
           <label>Moto<select id="cScooter" required></select></label>
+          <label>Client existant (facultatif)<select id="cClient"></select></label>
+          <label>Nom du client<input id="cName" placeholder="Nom complet"></label>
+          <label>Téléphone<input id="cPhone" placeholder="06..."></label>
+          <label>CIN / Passeport<input id="cId"></label>
+          <label>Date de départ<input type="date" id="cStart" required></label>
+          <label>Date de retour<input type="date" id="cEnd" required></label>
           <label>Agence (facultatif)<select id="cAgency"></select></label>
-          <label>Date début<input type="date" id="cStart" required></label>
-          <label>Date fin<input type="date" id="cEnd" required></label>
+          <label>Prix (DH) — vide = automatique<input id="cPrice" type="number" min="0" step="1" placeholder="auto"></label>
+          <label>Montant payé (DH)<input id="cPaid" type="number" min="0" step="1" value="0"></label>
           <label>Statut<select id="cStatus"><option value="active">En cours</option><option value="done">Terminé</option></select></label>
-          <div><button class="btn" type="submit">Ajouter</button></div>
+          <label class="chk"><input type="checkbox" id="cDelivery"> Livraison à Agadir (+50 DH)</label>
+          <div class="csum" id="cSummary"></div>
+          <button class="btn" type="submit">Enregistrer le contrat</button>
         </form>
         <p class="err" id="contractErr"></p>
         <p class="muted" style="font-size:12px">Tarifs : 200 DH/jour (1-3 jours), 180 DH/jour (4-6 jours), 160 DH/jour (7 jours et plus). Commission = % de l'agence.</p>
       </section>
       <section class="panel">
         <h3>Contrats</h3>
-        <div class="scroll"><table><thead><tr><th>Début</th><th>Fin</th><th>Client</th><th>Moto</th><th>Agence</th><th>Jours</th><th>Total</th><th>Commission</th><th>Statut</th><th></th></tr></thead><tbody id="contractRows"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>Début</th><th>Fin</th><th>Client</th><th>Moto</th><th>Agence</th><th>Jours</th><th>Total</th><th>Payé</th><th>Reste</th><th>Commission</th><th>Statut</th><th></th></tr></thead><tbody id="contractRows"></tbody></table></div>
       </section>
     </div>
 
@@ -229,6 +287,7 @@
         <form class="row" id="clientForm">
           <label>Nom<input id="clName" required></label>
           <label>Téléphone<input id="clPhone"></label>
+          <label>CIN / Passeport<input id="clId"></label>
           <label>Notes<input id="clNotes"></label>
           <div><button class="btn" type="submit">Ajouter</button></div>
         </form>
@@ -236,7 +295,15 @@
       </section>
       <section class="panel">
         <h3>Clients</h3>
-        <div class="scroll"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Notes</th><th>Contrats</th><th></th></tr></thead><tbody id="clientRows"></tbody></table></div>
+        <div class="ctools">
+          <input id="clSearch" placeholder="Chercher nom ou téléphone">
+          <select id="clSort">
+            <option value="spent">Plus dépensé</option>
+            <option value="rentals">Plus de locations</option>
+            <option value="name">Nom A-Z</option>
+          </select>
+        </div>
+        <div class="cgridlist" id="clientCards"></div>
       </section>
     </div>
 
@@ -258,6 +325,7 @@
       </section>
     </div>
   </main>
+  <nav id="mobileNav" class="mnav"></nav>
 </div>
 
 <script>
@@ -303,7 +371,8 @@
   function calc(c) {
     var days = daysBetween(c.start, c.end);
     var r = rate(days);
-    var total = days * r;
+    var base = (c.price != null) ? c.price : days * r;
+    var total = base + (c.delivery ? 50 : 0);
     var agency = byId(db.agencies, c.agencyId);
     var pct = agency ? (agency.pct || 0) : 0;
     var commission = total * pct / 100;
@@ -322,9 +391,9 @@
       ]);
       for (var i = 0; i < r.length; i++) if (r[i].error) throw r[i].error;
       db.scooters = r[0].data.map(function (x) { return { id: x.id, model: x.model, plate: x.plate || "", color: x.color || "" }; });
-      db.clients = r[1].data.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || "", notes: x.notes || "" }; });
+      db.clients = r[1].data.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || "", notes: x.notes || "", idNumber: x.id_number || "" }; });
       db.agencies = r[2].data.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || "", pct: Number(x.pct) || 0 }; });
-      db.contracts = r[3].data.map(function (x) { return { id: x.id, clientId: x.client_id, scooterId: x.scooter_id, agencyId: x.agency_id, start: x.start_date, end: x.end_date, status: x.status }; });
+      db.contracts = r[3].data.map(function (x) { return { id: x.id, clientId: x.client_id, scooterId: x.scooter_id, agencyId: x.agency_id, start: x.start_date, end: x.end_date, status: x.status, paid: Number(x.paid) || 0, price: x.price == null ? null : Number(x.price), delivery: !!x.delivery }; });
     } finally { busy(false); }
     renderAll();
   }
@@ -378,18 +447,37 @@
     return run(sb.from("scooters").insert({ model: v("sModel"), plate: v("sPlate") || null, color: v("sColor") || null }), "scooterErr");
   }
   async function addClient() {
-    return run(sb.from("clients").insert({ name: v("clName"), phone: v("clPhone") || null, notes: v("clNotes") || null }), "clientErr");
+    return run(sb.from("clients").insert({ name: v("clName"), phone: v("clPhone") || null, id_number: v("clId") || null, notes: v("clNotes") || null }), "clientErr");
   }
   async function addAgency() {
     return run(sb.from("agencies").insert({ name: v("aName"), phone: v("aPhone") || null, pct: parseFloat(v("aPct")) || 0 }), "agencyErr");
   }
   async function addContract() {
     var start = v("cStart"), end = v("cEnd");
-    if (new Date(end) < new Date(start)) { showErr("contractErr", "La date de fin doit être après la date de début."); return; }
-    return run(sb.from("contracts").insert({
-      client_id: v("cClient"), scooter_id: v("cScooter"), agency_id: v("cAgency") || null,
-      start_date: start, end_date: end, status: v("cStatus")
-    }), "contractErr");
+    if (!start || !end) { showErr("contractErr", "Khassek t-dkhol date de départ w date de retour."); return; }
+    if (new Date(end) < new Date(start)) { showErr("contractErr", "La date de retour doit être après la date de départ."); return; }
+    var clientId = v("cClient");
+    busy(true);
+    try {
+      if (!clientId) {
+        var nm = v("cName");
+        if (!nm) { showErr("contractErr", "Khtar client mn lliste wla kteb smiya dyal client jdid."); return; }
+        var ins = await sb.from("clients").insert({ name: nm, phone: v("cPhone") || null, id_number: v("cId") || null, notes: null }).select().single();
+        if (ins.error) throw ins.error;
+        clientId = ins.data.id;
+      }
+      var r = await sb.from("contracts").insert({
+        client_id: clientId, scooter_id: v("cScooter"), agency_id: v("cAgency") || null,
+        start_date: start, end_date: end, status: v("cStatus"), paid: parseFloat(v("cPaid")) || 0,
+        price: v("cPrice") === "" ? null : parseFloat(v("cPrice")),
+        delivery: $("cDelivery").checked
+      });
+      if (r.error) throw r.error;
+      showErr("contractErr", "");
+      await loadAll();
+    } catch (e) {
+      showErr("contractErr", "Erreur : " + (e.message || e));
+    } finally { busy(false); }
   }
   async function removeRow(table, id) {
     if (!confirm("Voulez-vous vraiment supprimer ?")) return;
@@ -404,6 +492,7 @@
 
   // ===== 5. RENDER =====
   function renderAll() {
+    updateSummary();
     updateBadges();
     fillSelects();
     renderDash();
@@ -456,7 +545,8 @@
       card("Commission agences", money(comm), "r"),
       card("Contrats en cours", active),
       card("Motos disponibles", available + " / " + db.scooters.length),
-      card("Jours loués (total)", days)
+      card("Jours loués (total)", days),
+      card("Total encaissé", money(db.contracts.reduce(function (a, c) { return a + (c.paid || 0); }, 0)), "g")
     ].join("");
 
     var months = [];
@@ -484,13 +574,16 @@
       var k = calc(c);
       var cl = byId(db.clients, c.clientId), sc = byId(db.scooters, c.scooterId), ag = byId(db.agencies, c.agencyId);
       var active = c.status === "active";
+      var reste = Math.max(0, k.total - (c.paid || 0));
       return '<tr><td>' + c.start + '</td><td>' + c.end + '</td>' +
         '<td>' + esc(cl ? cl.name : "-") + '</td><td>' + esc(sc ? sc.model : "-") + '</td><td>' + esc(ag ? ag.name : "-") + '</td>' +
         '<td>' + k.days + '</td><td><b>' + money(k.total) + '</b><br><span class="muted">' + k.rate + ' DH/j</span></td>' +
+        '<td>' + money(c.paid || 0) + '</td>' +
+        '<td><b class="' + (reste > 0 ? "r" : "") + '">' + money(reste) + '</b></td>' +
         '<td>' + money(k.commission) + '</td>' +
         '<td><span class="tag ' + (active ? "on" : "off") + '" data-toggle="' + c.id + '">' + (active ? "En cours" : "Terminé") + '</span></td>' +
         '<td><button class="del" data-del="contracts" data-id="' + c.id + '">Supprimer</button></td></tr>';
-    }).join("") || '<tr><td colspan="10" class="muted">Aucun contrat.</td></tr>';
+    }).join("") || '<tr><td colspan="12" class="muted">Aucun contrat.</td></tr>';
   }
 
   function renderScooters() {
@@ -502,11 +595,29 @@
   }
 
   function renderClients() {
-    $("clientRows").innerHTML = db.clients.map(function (c) {
-      var n = db.contracts.filter(function (x) { return x.clientId === c.id; }).length;
-      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.phone) + '</td><td>' + esc(c.notes) + '</td><td>' + n + '</td>' +
-        '<td><button class="del" data-del="clients" data-id="' + c.id + '">Supprimer</button></td></tr>';
-    }).join("") || '<tr><td colspan="5" class="muted">Aucun client.</td></tr>';
+    var q = ($("clSearch") ? $("clSearch").value : "").trim().toLowerCase();
+    var sort = $("clSort") ? $("clSort").value : "spent";
+    var rows = db.clients.map(function (c) {
+      var cs = db.contracts.filter(function (x) { return x.clientId === c.id; });
+      var spent = 0; cs.forEach(function (x) { spent += calc(x).total; });
+      return { c: c, n: cs.length, spent: spent };
+    }).filter(function (r) {
+      return !q || r.c.name.toLowerCase().indexOf(q) >= 0 || (r.c.phone || "").toLowerCase().indexOf(q) >= 0;
+    });
+    rows.sort(function (a, b) {
+      if (sort === "name") return a.c.name.localeCompare(b.c.name);
+      if (sort === "rentals") return b.n - a.n;
+      return b.spent - a.spent;
+    });
+    $("clientCards").innerHTML = rows.map(function (r) {
+      return '<div class="ccard">' +
+        '<div class="chead"><div><b>' + esc(r.c.name) + '</b><div class="cphone">' + esc(r.c.phone || "—") + '</div></div>' +
+        '<span class="pill">' + r.n + ' location' + (r.n > 1 ? 's' : '') + '</span></div>' +
+        '<div class="cgrid2"><div><small>CIN / Passeport</small><div>' + esc(r.c.idNumber || "—") + '</div></div>' +
+        '<div><small>Total dépensé</small><b>' + money(r.spent) + '</b></div></div>' +
+        '<div class="cact"><button class="del" data-del="clients" data-id="' + r.c.id + '">Supprimer</button></div>' +
+        '</div>';
+    }).join("") || '<p class="muted">Aucun client.</p>';
   }
 
   function renderAgencies() {
@@ -521,12 +632,19 @@
   // ===== 6. EVENTS =====
   $("loginBtn").onclick = login;
   $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
-  $("logoutBtn").onclick = logout;
+  document.querySelectorAll("[data-act=logout]").forEach(function (b) { b.onclick = logout; });
 
+  // Build the phone tab bar from the sidebar tabs (same buttons, no badges)
   document.querySelectorAll("#tabs button").forEach(function (b) {
+    var c = b.cloneNode(true);
+    var bd = c.querySelector(".badge"); if (bd) bd.remove();
+    $("mobileNav").appendChild(c);
+  });
+
+  document.querySelectorAll("#tabs button, #mobileNav button").forEach(function (b) {
     b.onclick = function () {
-      document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.remove("on"); });
-      b.classList.add("on");
+      document.querySelectorAll("#tabs button, #mobileNav button").forEach(function (x) { x.classList.remove("on"); });
+      document.querySelectorAll('[data-tab="' + b.dataset.tab + '"]').forEach(function (x) { x.classList.add("on"); });
       ["dash", "contracts", "scooters", "clients", "agencies"].forEach(function (t) {
         $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab);
       });
@@ -536,7 +654,7 @@
   $("scooterForm").onsubmit = function (e) { e.preventDefault(); addScooter().then(function () { this.reset(); }.bind(this)); };
   $("clientForm").onsubmit = function (e) { e.preventDefault(); addClient().then(function () { this.reset(); }.bind(this)); };
   $("agencyForm").onsubmit = function (e) { e.preventDefault(); addAgency().then(function () { this.reset(); $("aPct").value = "10"; }.bind(this)); };
-  $("contractForm").onsubmit = function (e) { e.preventDefault(); addContract().then(function () { this.reset(); }.bind(this)); };
+  $("contractForm").onsubmit = async function (e) { e.preventDefault(); var f = this; await addContract(); if (!$("contractErr").textContent) { f.reset(); $("cPaid").value = "0"; } };
 
   // Delete and toggle buttons (event delegation)
   document.addEventListener("click", function (e) {
@@ -557,6 +675,24 @@
     });
   });
 
+
+  // Live summary under the contract form
+  function updateSummary() {
+    var start = v("cStart"), end = v("cEnd");
+    var box = $("cSummary");
+    if (!start || !end || new Date(end) < new Date(start)) { box.textContent = "Dkhel tarikh dyal départ w retour bach tchouf l-total."; return; }
+    var pr = v("cPrice");
+    var k = calc({ start: start, end: end, price: pr === "" ? null : parseFloat(pr), delivery: $("cDelivery").checked, agencyId: v("cAgency") || null });
+    var paid = parseFloat(v("cPaid")) || 0;
+    box.innerHTML = "Jours: <b>" + k.days + "</b> · Total: <b>" + money(k.total) + "</b> · Reste: <b>" + money(Math.max(0, k.total - paid)) + "</b>";
+  }
+  ["cStart", "cEnd", "cPrice", "cPaid", "cAgency", "cDelivery"].forEach(function (id) {
+    $(id).addEventListener("input", updateSummary);
+    $(id).addEventListener("change", updateSummary);
+  });
+
+  if ($("clSearch")) $("clSearch").addEventListener("input", renderClients);
+  if ($("clSort")) $("clSort").addEventListener("change", renderClients);
   // Collapse sidebar
   $("collapseBtn").onclick = function () {
     var a = $("app");
@@ -565,13 +701,14 @@
   };
 
   // Backup: download current data as JSON
-  $("exportBtn").onclick = function () {
+  document.querySelectorAll("[data-act=export]").forEach(function (b) { b.onclick = exportBackup; });
+  function exportBackup() {
     var blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "taghazout-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
-  };
+  }
 
   // ===== 7. START =====
   async function start() {
